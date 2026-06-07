@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShahAI — Website Builder</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#020617;--surface:#0F172A;--surface2:#1E293B;--surface3:#263148;
+  --border:#2d3f56;--text:#F8FAFC;--muted:#94A3B8;--accent:#22C55E;
+  --font:'Plus Jakarta Sans',sans-serif;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font);height:100vh;display:flex;flex-direction:column;overflow:hidden}
+
+/* HEADER */
+header{display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:54px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;z-index:50}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:1.05rem;letter-spacing:-.02em}
+.logo-mark{width:30px;height:30px;background:linear-gradient(135deg,#22C55E,#3B82F6);border-radius:7px;display:flex;align-items:center;justify-content:center}
+.logo-mark svg{width:16px;height:16px;stroke:white;fill:none;stroke-width:2.5}
+.badge{background:var(--surface2);border:1px solid var(--border);padding:3px 9px;border-radius:20px;font-size:.68rem;color:var(--muted);font-weight:500}
+.header-right{display:flex;align-items:center;gap:10px}
+.btn-exp{background:var(--accent);color:#000;border:none;padding:7px 16px;border-radius:7px;font-weight:700;font-size:.82rem;cursor:pointer;transition:all .2s;font-family:var(--font);display:flex;align-items:center;gap:6px}
+.btn-exp:hover{background:#16a34a;transform:translateY(-1px);box-shadow:0 4px 16px rgba(34,197,94,.3)}
+.btn-exp:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-exp svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.5}
+
+/* LAYOUT */
+main{display:flex;flex:1;overflow:hidden}
+aside{width:320px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.sidebar-top{flex-shrink:0;padding:12px 14px 10px;border-bottom:1px solid var(--border)}
+.section-label{font-size:.64rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.step-num{width:16px;height:16px;border-radius:50%;background:var(--accent);color:#000;font-size:.6rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* Niche grid */
+.niche-scroll{max-height:182px;overflow-y:auto}
+.niche-scroll::-webkit-scrollbar{width:3px}
+.niche-scroll::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.niche-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.niche-card{background:var(--surface2);border:1.5px solid transparent;border-radius:8px;padding:7px 9px;cursor:pointer;transition:all .18s;display:flex;align-items:center;gap:7px}
+.niche-card:hover{border-color:var(--border);background:var(--surface3)}
+.niche-card.active{border-color:var(--accent);background:rgba(34,197,94,.08)}
+.niche-icon{width:26px;height:26px;border-radius:5px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.niche-icon svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+.niche-name{font-size:.7rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.niche-pct{font-size:.59rem;color:var(--muted)}
+
+/* Scrollable form */
+.sidebar-form{flex:1;overflow-y:auto;padding:12px 14px 24px;display:flex;flex-direction:column}
+.sidebar-form::-webkit-scrollbar{width:3px}
+.sidebar-form::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.form-group{margin-bottom:9px}
+label{display:block;font-size:.64rem;font-weight:700;color:var(--muted);margin-bottom:4px;letter-spacing:.04em;text-transform:uppercase}
+input,select,textarea{width:100%;background:var(--surface2);border:1.5px solid var(--border);border-radius:7px;padding:8px 10px;color:var(--text);font-family:var(--font);font-size:.82rem;outline:none;transition:border-color .18s}
+textarea{resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+input::placeholder,textarea::placeholder{color:#3d5068}
+input.highlight{border-color:var(--accent);animation:hpulse 1.5s ease-in-out 3}
+@keyframes hpulse{0%,100%{box-shadow:0 0 0 3px rgba(34,197,94,.1)}50%{box-shadow:0 0 0 5px rgba(34,197,94,.2)}}
+.sec-div{height:1px;background:var(--border);margin:11px 0}
+
+/* SERVICES CHECKLIST */
+.chk-list{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}
+.chk-item{display:flex;align-items:flex-start;gap:8px;padding:7px 8px;border-radius:7px;cursor:pointer;transition:background .15s;-webkit-user-select:none;user-select:none}
+.chk-item:hover{background:var(--surface3)}
+.chk-item input[type=checkbox]{margin-top:2px;accent-color:var(--accent);flex-shrink:0;width:13px;height:13px;cursor:pointer}
+.chk-svc-info{flex:1;min-width:0}
+.chk-svc-title{font-size:.8rem;font-weight:600;color:var(--text)}
+.chk-svc-desc{font-size:.69rem;color:var(--muted);line-height:1.4;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chk-svc-price{font-size:.73rem;color:var(--accent);font-weight:700;flex-shrink:0;margin-left:4px}
+.chk-actions{display:flex;gap:6px;margin-bottom:8px}
+.btn-chk-all,.btn-chk-none{font-size:.66rem;color:var(--muted);background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:3px 9px;cursor:pointer;font-family:var(--font);transition:all .15s}
+.btn-chk-all:hover,.btn-chk-none:hover{border-color:var(--accent);color:var(--accent)}
+.chk-count{font-size:.66rem;color:var(--muted);text-align:right;margin-bottom:4px}
+
+/* MEDIA UPLOAD */
+.media-section{margin-bottom:4px}
+.media-section-label{font-size:.67rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px}
+
+/* Background slot */
+.bg-slot{background:var(--surface2);border:1.5px dashed var(--border);border-radius:10px;aspect-ratio:16/7;cursor:pointer;position:relative;overflow:hidden;transition:all .2s;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;margin-bottom:8px}
+.bg-slot:hover{border-color:var(--accent);background:var(--surface3)}
+.bg-slot.has-media{border-style:solid;border-color:var(--border)}
+.bg-slot .slot-placeholder{display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
+.bg-slot .slot-placeholder svg{width:20px;height:20px;stroke:var(--muted);fill:none;stroke-width:1.5}
+.bg-slot .slot-placeholder span{font-size:.6rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.bg-slot img,.bg-slot video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slot-overlay-hover{position:absolute;inset:0;background:rgba(0,0,0,.55);display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:.65rem;color:#fff;font-weight:600}
+.bg-slot:hover .slot-overlay-hover{display:flex}
+.slot-remove-btn{position:absolute;top:5px;right:5px;width:22px;height:22px;background:rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.2);border-radius:50%;cursor:pointer;display:none;align-items:center;justify-content:center;z-index:10;transition:background .15s}
+.bg-slot:hover .slot-remove-btn{display:flex}
+.slot-remove-btn:hover{background:rgba(239,68,68,.8)}
+.slot-remove-btn svg{width:11px;height:11px;stroke:#fff;fill:none;stroke-width:2.5}
+.vid-badge{position:absolute;top:6px;left:6px;background:rgba(0,0,0,.65);color:#fff;font-size:.58rem;font-weight:700;padding:2px 7px;border-radius:10px;text-transform:uppercase;letter-spacing:.05em;pointer-events:none}
+
+/* Gallery grid (unlimited) */
+.gallery-upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.gal-item{background:var(--surface2);border:1px solid var(--border);border-radius:8px;aspect-ratio:4/3;position:relative;overflow:hidden;cursor:default}
+.gal-item img,.gal-item video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gal-item .gal-remove{position:absolute;top:4px;right:4px;width:20px;height:20px;background:rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.2);border-radius:50%;cursor:pointer;display:none;align-items:center;justify-content:center;z-index:10;transition:background .15s}
+.gal-item:hover .gal-remove{display:flex}
+.gal-item .gal-remove:hover{background:rgba(239,68,68,.8)}
+.gal-item .gal-remove svg{width:10px;height:10px;stroke:#fff;fill:none;stroke-width:2.5}
+.gal-item .gal-vid-badge{position:absolute;bottom:4px;left:4px;background:rgba(0,0,0,.65);color:#fff;font-size:.55rem;font-weight:700;padding:2px 6px;border-radius:8px;text-transform:uppercase;letter-spacing:.04em}
+.btn-add-media{width:100%;background:transparent;border:1.5px dashed var(--border);border-radius:8px;padding:9px;font-size:.76rem;font-weight:600;color:var(--muted);cursor:pointer;font-family:var(--font);transition:all .18s;display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:4px}
+.btn-add-media:hover{border-color:var(--accent);color:var(--accent)}
+.btn-add-media svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+.media-count{font-size:.66rem;color:var(--muted);margin-bottom:4px}
+
+/* Google Reviews */
+.reviews-panel{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px}
+.rp-label{font-size:.65rem;color:var(--muted);margin-bottom:7px;display:flex;align-items:center;gap:5px}
+.rp-label svg{width:11px;height:11px;fill:#f59e0b;stroke:none}
+.btn-fetch{width:100%;background:var(--surface3);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:7px;font-size:.75rem;font-weight:600;cursor:pointer;font-family:var(--font);transition:all .18s;display:flex;align-items:center;justify-content:center;gap:5px;margin-top:6px}
+.btn-fetch:hover{border-color:var(--accent);color:var(--accent)}
+.btn-fetch svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
+.review-status{font-size:.68rem;margin-top:5px;text-align:center}
+.review-status.ok{color:#22C55E}.review-status.err{color:#ef4444}
+.api-key-row{display:flex;gap:5px;align-items:center;margin-top:5px}
+.api-key-row input{flex:1;font-size:.72rem;padding:6px 8px}
+.info-btn{color:var(--muted);cursor:help;flex-shrink:0;background:none;border:none;padding:0;display:flex}
+.info-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
+
+/* Theme */
+.theme-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.theme-sw{border-radius:8px;height:40px;border:2px solid transparent;cursor:pointer;transition:all .18s;position:relative;overflow:hidden}
+.theme-sw:hover{transform:translateY(-2px)}
+.theme-sw.active{border-color:var(--accent)}
+.theme-sw-label{font-size:.58rem;font-weight:700;position:absolute;bottom:4px;left:0;right:0;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+
+/* Accent colors */
+.color-row{display:flex;gap:6px;flex-wrap:wrap}
+.color-sw{width:24px;height:24px;border-radius:5px;border:2px solid transparent;cursor:pointer;transition:transform .15s,border-color .15s}
+.color-sw:hover{transform:scale(1.15)}
+.color-sw.active{border-color:white;transform:scale(1.1)}
+
+/* Map section */
+.map-panel{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px}
+.map-preview{width:100%;height:120px;border-radius:6px;overflow:hidden;margin-top:8px;border:1px solid var(--border);display:none}
+.map-preview iframe{width:100%;height:100%;border:0;display:block;pointer-events:none}
+
+/* Preview pane */
+.preview-pane{flex:1;display:flex;flex-direction:column;overflow:hidden;background:#0d1117}
+.preview-toolbar{display:flex;align-items:center;justify-content:space-between;padding:7px 14px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;gap:10px}
+.preview-url{background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:5px 11px;font-size:.74rem;color:var(--muted);flex:1;max-width:400px;font-family:monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dev-btns{display:flex;gap:4px}
+.dev-btn{background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:5px;padding:5px 7px;cursor:pointer;transition:all .18s;display:flex;align-items:center}
+.dev-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2}
+.dev-btn:hover,.dev-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(34,197,94,.07)}
+.preview-bg{flex:1;display:flex;align-items:center;justify-content:center;padding:20px;overflow:hidden;background:repeating-linear-gradient(45deg,#0a0f18 0,#0a0f18 12px,#0d1117 12px,#0d1117 24px)}
+.preview-bg.mob{padding:24px 40px}
+iframe{border:none;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.7);transition:all .3s;background:white}
+iframe.desktop{width:100%;max-width:1180px;height:100%}
+iframe.tablet{width:768px;height:90%}
+iframe.mobile{width:390px;height:85%}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:14px;color:var(--muted);text-align:center;padding:40px}
+.empty svg{width:52px;height:52px;opacity:.2;stroke:currentColor;fill:none;stroke-width:1.5}
+.empty h3{font-size:1rem;font-weight:600;color:var(--text);opacity:.4}
+.empty p{font-size:.82rem;max-width:240px;line-height:1.6;opacity:.7}
+
+/* Toast */
+.toast{position:fixed;bottom:18px;right:18px;background:#0f2e1a;border:1px solid var(--accent);color:var(--text);padding:9px 15px;border-radius:8px;font-size:.8rem;font-weight:500;z-index:1000;transform:translateY(60px);opacity:0;transition:all .3s;display:flex;align-items:center;gap:7px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast svg{width:13px;height:13px;stroke:var(--accent);fill:none;stroke-width:2.5;flex-shrink:0}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+    ShahAI
+  </div>
+  <div class="header-right">
+    <span class="badge">Internal Builder v6.0</span>
+    <button class="btn-exp" id="exportBtn" disabled onclick="exportSite()">
+      <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+      Export Site
+    </button>
+  </div>
+</header>
+
+<main>
+  <aside>
+    <!-- ① NICHE -->
+    <div class="sidebar-top">
+      <div class="section-label"><span class="step-num">1</span>Select Niche</div>
+      <div class="niche-scroll"><div class="niche-grid" id="nicheGrid"></div></div>
+    </div>
+
+    <div class="sidebar-form">
+
+      <!-- ② BUSINESS INFO -->
+      <div class="section-label" style="margin-bottom:8px"><span class="step-num">2</span>Business Info</div>
+      <div class="form-group">
+        <label>Business Name *</label>
+        <input type="text" id="bizName" placeholder="e.g. King's Cuts" oninput="updatePreview()">
+      </div>
+      <div class="form-group">
+        <label>Tagline / Slogan</label>
+        <input type="text" id="tagline" placeholder="e.g. Where style meets precision" oninput="updatePreview()">
+      </div>
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input type="text" id="phone" placeholder="(555) 123-4567" oninput="updatePreview()">
+      </div>
+      <div class="form-group">
+        <label>Address</label>
+        <input type="text" id="address" placeholder="123 Main St, City, ST 12345" oninput="updatePreview()">
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="text" id="email" placeholder="hello@business.com" oninput="updatePreview()">
+      </div>
+      <div class="form-group">
+        <label>Business Hours</label>
+        <textarea id="hours" rows="3" placeholder="Mon–Fri: 9am – 7pm&#10;Sat: 9am – 5pm&#10;Sun: By Appointment" oninput="updatePreview()" style="line-height:1.5"></textarea>
+      </div>
+
+      <div class="sec-div"></div>
+
+      <!-- ③ SERVICES CHECKLIST -->
+      <div class="section-label" style="margin-bottom:6px"><span class="step-num">3</span>Services to Include</div>
+      <div id="serviceChecklistWrap" style="color:var(--muted);font-size:.75rem;padding:8px;text-align:center">
+        Select a niche to see available services
+      </div>
+
+      <div class="sec-div"></div>
+
+      <!-- ④ MEDIA -->
+      <div class="section-label" style="margin-bottom:8px"><span class="step-num">4</span>Media</div>
+
+      <div class="media-section">
+        <div class="media-section-label">Hero Background <span style="color:#3d5068;font-weight:400;text-transform:none;letter-spacing:0">(image or video)</span></div>
+        <div class="bg-slot" id="bgSlot" onclick="triggerBgUpload()" title="Upload background image or video">
+          <div class="slot-placeholder" id="bgPlaceholder">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span>Background</span>
+          </div>
+          <div class="slot-overlay-hover">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="#fff" fill="none" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            Change Background
+          </div>
+          <div class="slot-remove-btn" id="bgRemoveBtn" onclick="removeBg(event)" style="display:none">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="media-section">
+        <div class="media-section-label" style="display:flex;align-items:center;justify-content:space-between">
+          Gallery Photos &amp; Videos
+          <span class="media-count" id="galCount">0 items</span>
+        </div>
+        <div class="gallery-upload-grid" id="galGrid"></div>
+        <button class="btn-add-media" onclick="triggerGalUpload()">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Photo or Video
+        </button>
+        <div style="font-size:.67rem;color:#3d5068;line-height:1.5">Upload client photos for maximum impact. Unsplash fallbacks used when empty.</div>
+      </div>
+
+      <div class="sec-div"></div>
+
+      <!-- ⑤ GOOGLE REVIEWS -->
+      <div class="section-label" style="margin-bottom:7px"><span class="step-num">5</span>Google Reviews</div>
+      <div class="reviews-panel">
+        <div class="rp-label">
+          <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          Pull real Google reviews into the site
+        </div>
+        <div class="form-group" style="margin-bottom:5px">
+          <label>Google Maps URL or Business Name</label>
+          <input type="text" id="googleUrl" placeholder="Paste Maps URL or type business name">
+        </div>
+        <div class="api-key-row">
+          <input type="password" id="apiKey" placeholder="Google API Key (Places API)" oninput="saveApiKey()">
+          <button class="info-btn" title="Get a free API key at console.cloud.google.com — enable Places API (New)">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </button>
+        </div>
+        <button class="btn-fetch" id="fetchBtn" onclick="fetchReviews()">
+          <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+          Fetch Google Reviews
+        </button>
+        <div class="review-status" id="reviewStatus"></div>
+      </div>
+
+      <div class="sec-div"></div>
+
+      <!-- ⑥ GOOGLE MAPS -->
+      <div class="section-label" style="margin-bottom:7px"><span class="step-num">6</span>Google Maps</div>
+      <div class="map-panel">
+        <div class="rp-label">
+          <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          Embed their location on the website
+        </div>
+        <div class="form-group" style="margin-bottom:5px">
+          <label>Address or Google Maps URL</label>
+          <input type="text" id="mapUrl" placeholder="123 Main St, City, ST  or  maps.google.com/..." oninput="updateMapPreview()">
+        </div>
+        <div class="map-preview" id="mapPreview">
+          <iframe id="mapPreviewIframe" src="" title="Map preview"></iframe>
+        </div>
+        <div style="font-size:.67rem;color:#3d5068;margin-top:5px;line-height:1.5">Paste their address, business name, or the full Google Maps link.</div>
+      </div>
+
+      <div class="sec-div"></div>
+
+      <!-- ⑦ THEME -->
+      <div class="section-label" style="margin-bottom:8px"><span class="step-num">7</span>Theme</div>
+      <div class="theme-row" id="themeRow"></div>
+
+      <div class="sec-div"></div>
+
+      <!-- ⑧ ACCENT COLOR -->
+      <div class="section-label" style="margin-bottom:8px"><span class="step-num">8</span>Accent Color</div>
+      <div class="color-row" id="colorRow"></div>
+
+    </div>
+  </aside>
+
+  <div class="preview-pane">
+    <div class="preview-toolbar">
+      <div class="preview-url" id="previewUrl">← Select a niche and enter a business name to preview</div>
+      <div class="dev-btns">
+        <button class="dev-btn active" id="deskBtn" onclick="setDevice('desktop')" title="Desktop">
+          <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        </button>
+        <button class="dev-btn" id="tabBtn" onclick="setDevice('tablet')" title="Tablet">
+          <svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="18" r="1"/></svg>
+        </button>
+        <button class="dev-btn" id="mobBtn" onclick="setDevice('mobile')" title="Mobile">
+          <svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="18" r="1"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="preview-bg" id="previewWrap">
+      <div class="empty">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg>
+        <h3>No preview yet</h3>
+        <p>Select a niche, fill in business details, then see a live preview here</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Hidden file inputs -->
+<input type="file" id="bgFileInput" accept="image/*,video/*" style="display:none" onchange="handleBgFile(event)">
+<input type="file" id="galFileInput" accept="image/*,video/*" style="display:none" onchange="handleGalFile(event)">
+
+<div class="toast" id="toast">
+  <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+  <span id="toastMsg">Done!</span>
+</div>
+
+<script src="templates.js"></script>
+<script>
+// ── NICHES ────────────────────────────────────────────────────────────────────
+const NICHES = [
+  {id:'barber',      name:'Barber Shop',   pct:'68%', iconBg:'#2d1010', icon:`<svg viewBox="0 0 24 24" stroke="#ef4444" fill="none" stroke-width="2"><path d="M6 3v11.5A3.5 3.5 0 009.5 18 3.5 3.5 0 0013 14.5V14M6 3l3 3M6 3L3 6M18 3v11.5a3.5 3.5 0 01-3.5 3.5 3.5 3.5 0 01-3.5-3.5V14M18 3l-3 3M18 3l3 3M12 14v7"/></svg>`},
+  {id:'autorepair',  name:'Auto Repair',   pct:'71%', iconBg:'#101a2d', icon:`<svg viewBox="0 0 24 24" stroke="#60a5fa" fill="none" stroke-width="2"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3-3a1 1 0 000-1.4l-1.6-1.6a1 1 0 00-1.4 0l-3 3z"/><path d="M8.1 19.9l-5-5 9-9 5 5-9 9z"/></svg>`},
+  {id:'plumber',     name:'Plumber',       pct:'65%', iconBg:'#0d1f2d', icon:`<svg viewBox="0 0 24 24" stroke="#38bdf8" fill="none" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/></svg>`},
+  {id:'electrician', name:'Electrician',   pct:'63%', iconBg:'#1f1a00', icon:`<svg viewBox="0 0 24 24" stroke="#fbbf24" fill="none" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`},
+  {id:'cleaning',    name:'Cleaning',      pct:'74%', iconBg:'#0d1f1f', icon:`<svg viewBox="0 0 24 24" stroke="#2dd4bf" fill="none" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`},
+  {id:'landscaping', name:'Landscaping',   pct:'77%', iconBg:'#0d1f0d', icon:`<svg viewBox="0 0 24 24" stroke="#4ade80" fill="none" stroke-width="2"><path d="M17 8C8 10 5.9 16.17 3.82 21L7 22l1-2 2 1 1-2 1.5 1L14 18l-1-2 2-1 1 2 2-1-1-5z"/></svg>`},
+  {id:'nailsalon',   name:'Nail Salon',    pct:'61%', iconBg:'#1f0d1a', icon:`<svg viewBox="0 0 24 24" stroke="#e879f9" fill="none" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>`},
+  {id:'foodtruck',   name:'Food Truck',    pct:'79%', iconBg:'#1f1205', icon:`<svg viewBox="0 0 24 24" stroke="#fb923c" fill="none" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>`},
+  {id:'tattoo',      name:'Tattoo Studio', pct:'72%', iconBg:'#0d0d1a', icon:`<svg viewBox="0 0 24 24" stroke="#a78bfa" fill="none" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><circle cx="11" cy="11" r="2"/></svg>`},
+  {id:'handyman',    name:'Handyman',      pct:'70%', iconBg:'#1a1205', icon:`<svg viewBox="0 0 24 24" stroke="#f59e0b" fill="none" stroke-width="2"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3-3a1 1 0 000-1.4l-1.6-1.6a1 1 0 00-1.4 0l-3 3z"/><path d="M8.1 19.9l-5-5 9-9 5 5-9 9z"/></svg>`},
+];
+
+const ACCENTS = [
+  {hex:'#22C55E'},{hex:'#3B82F6'},{hex:'#F59E0B'},{hex:'#EF4444'},
+  {hex:'#A855F7'},{hex:'#EC4899'},{hex:'#14B8A6'},{hex:'#F97316'},
+];
+const THEMES = [
+  {id:'dark',  label:'Dark',  bg:['#080808','#141414']},
+  {id:'light', label:'Light', bg:['#f8f9fa','#ffffff']},
+  {id:'warm',  label:'Warm',  bg:['#fdf6ee','#fffaf4']},
+  {id:'slate', label:'Slate', bg:['#0f172a','#1e293b']},
+];
+
+let state = { niche:null, accent:'#22C55E', device:'desktop', theme:'dark', reviews:null };
+
+// Per-niche checked services: { nicheId: Set of indices }
+const checkedServices = {};
+
+// ── PHOTO STORE v2 ────────────────────────────────────────────────────────────
+// { bg: {url, type} | null, gallery: [{url, type}] }
+const photoStore = {};
+
+function loadPhotosForNiche(id) {
+  if (!photoStore[id]) {
+    try {
+      const raw = localStorage.getItem(`shah_p6_${id}`);
+      if (raw) {
+        const d = JSON.parse(raw);
+        // Migrate old format (hero/g1/g2/g3)
+        if (d.hero !== undefined) {
+          const gallery = ['g1','g2','g3'].filter(k=>d[k]).map(k=>({url:d[k],type:'image'}));
+          photoStore[id] = { bg: d.hero ? {url:d.hero,type:'image'} : null, gallery };
+        } else {
+          photoStore[id] = d;
+        }
+      } else {
+        photoStore[id] = { bg: null, gallery: [] };
+      }
+    } catch { photoStore[id] = { bg: null, gallery: [] }; }
+  }
+  return photoStore[id];
+}
+
+function savePhotosForNiche(id) {
+  try { localStorage.setItem(`shah_p6_${id}`, JSON.stringify(photoStore[id])); }
+  catch(e) { console.warn('Storage full — photos kept in memory only.'); }
+}
+
+// ── COMPRESS MEDIA ────────────────────────────────────────────────────────────
+async function compressImage(file, maxDim, quality) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const ratio = Math.min(maxDim/img.width, maxDim/img.height, 1);
+        canvas.width = Math.round(img.width*ratio);
+        canvas.height = Math.round(img.height*ratio);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = reject;
+      img.src = ev.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function readVideo(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = ev => resolve(ev.target.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+// ── BACKGROUND SLOT ───────────────────────────────────────────────────────────
+function triggerBgUpload() { document.getElementById('bgFileInput').value=''; document.getElementById('bgFileInput').click(); }
+
+async function handleBgFile(event) {
+  const file = event.target.files[0];
+  if (!file || !state.niche) return;
+  try {
+    let url, type;
+    if (file.type.startsWith('video/')) {
+      url = await readVideo(file); type = 'video';
+    } else {
+      url = await compressImage(file, 1400, 0.82); type = 'image';
+    }
+    photoStore[state.niche].bg = { url, type };
+    savePhotosForNiche(state.niche);
+    renderBgSlot();
+    updatePreview();
+    showToast('Background uploaded!');
+  } catch(e) { showToast('Upload failed — try a smaller file'); }
+}
+
+function removeBg(e) {
+  e.stopPropagation();
+  if (!state.niche) return;
+  photoStore[state.niche].bg = null;
+  savePhotosForNiche(state.niche);
+  renderBgSlot();
+  updatePreview();
+}
+
+function renderBgSlot() {
+  if (!state.niche) return;
+  const ph = loadPhotosForNiche(state.niche);
+  const slot = document.getElementById('bgSlot');
+  const placeholder = document.getElementById('bgPlaceholder');
+  const removeBtn = document.getElementById('bgRemoveBtn');
+  // Remove old media elements
+  slot.querySelectorAll('img,video,.vid-badge').forEach(el => el.remove());
+  if (ph.bg) {
+    slot.classList.add('has-media');
+    placeholder.style.display = 'none';
+    removeBtn.style.display = 'flex';
+    if (ph.bg.type === 'video') {
+      const vid = document.createElement('video');
+      vid.src = ph.bg.url; vid.muted = true; vid.autoplay = true; vid.loop = true; vid.playsInline = true;
+      vid.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none';
+      slot.insertBefore(vid, slot.firstChild);
+      const badge = document.createElement('div');
+      badge.className = 'vid-badge'; badge.textContent = '▶ Video';
+      slot.insertBefore(badge, removeBtn);
+    } else {
+      const img = document.createElement('img');
+      img.src = ph.bg.url;
+      img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none';
+      slot.insertBefore(img, slot.firstChild);
+    }
+  } else {
+    slot.classList.remove('has-media');
+    placeholder.style.display = 'flex';
+    removeBtn.style.display = 'none';
+  }
+}
+
+// ── GALLERY UPLOAD ────────────────────────────────────────────────────────────
+function triggerGalUpload() { document.getElementById('galFileInput').value=''; document.getElementById('galFileInput').click(); }
+
+async function handleGalFile(event) {
+  const file = event.target.files[0];
+  if (!file || !state.niche) return;
+  try {
+    let url, type;
+    if (file.type.startsWith('video/')) {
+      url = await readVideo(file); type = 'video';
+    } else {
+      url = await compressImage(file, 1000, 0.80); type = 'image';
+    }
+    const ph = loadPhotosForNiche(state.niche);
+    ph.gallery.push({ url, type });
+    savePhotosForNiche(state.niche);
+    renderGalleryGrid();
+    updatePreview();
+    showToast('Added to gallery!');
+  } catch(e) { showToast('Upload failed — try a smaller file'); }
+}
+
+function removeGalItem(index) {
+  if (!state.niche) return;
+  const ph = loadPhotosForNiche(state.niche);
+  ph.gallery.splice(index, 1);
+  savePhotosForNiche(state.niche);
+  renderGalleryGrid();
+  updatePreview();
+}
+
+function renderGalleryGrid() {
+  if (!state.niche) return;
+  const ph = loadPhotosForNiche(state.niche);
+  const grid = document.getElementById('galGrid');
+  const count = document.getElementById('galCount');
+  grid.innerHTML = '';
+  ph.gallery.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'gal-item';
+    if (item.type === 'video') {
+      const vid = document.createElement('video');
+      vid.src = item.url; vid.muted = true; vid.autoplay = true; vid.loop = true; vid.playsInline = true;
+      div.appendChild(vid);
+      const badge = document.createElement('div');
+      badge.className = 'gal-vid-badge'; badge.textContent = '▶ Video';
+      div.appendChild(badge);
+    } else {
+      const img = document.createElement('img');
+      img.src = item.url;
+      div.appendChild(img);
+    }
+    const removeBtn = document.createElement('div');
+    removeBtn.className = 'gal-remove';
+    removeBtn.innerHTML = `<svg viewBox="0 0 24 24" width="10" height="10" stroke="#fff" fill="none" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+    removeBtn.onclick = (e) => { e.stopPropagation(); removeGalItem(i); };
+    div.appendChild(removeBtn);
+    grid.appendChild(div);
+  });
+  const n = ph.gallery.length;
+  count.textContent = n > 0 ? `${n} item${n!==1?'s':''} added` : '0 items';
+}
+
+// ── SERVICE CHECKLIST ─────────────────────────────────────────────────────────
+function renderServiceChecklist(nicheId) {
+  const wrap = document.getElementById('serviceChecklistWrap');
+  const svcs = window.NICHE_SERVICES?.[nicheId];
+  if (!svcs || !svcs.length) {
+    wrap.innerHTML = '<div style="color:var(--muted);font-size:.75rem;text-align:center;padding:8px">No services defined for this niche</div>';
+    return;
+  }
+  if (!checkedServices[nicheId]) {
+    checkedServices[nicheId] = new Set(svcs.map((_,i) => i));
+  }
+  const checked = checkedServices[nicheId];
+  const selectedCount = checked.size;
+
+  wrap.innerHTML = `
+    <div class="chk-actions">
+      <button class="btn-chk-all" onclick="checkAllServices('${nicheId}')">Select All</button>
+      <button class="btn-chk-none" onclick="checkNoServices('${nicheId}')">Deselect All</button>
+    </div>
+    <div class="chk-count" id="chkCount">${selectedCount}/${svcs.length} selected</div>
+    <div class="chk-list" id="chkList">
+      ${svcs.map((svc,i) => `
+        <label class="chk-item">
+          <input type="checkbox" ${checked.has(i)?'checked':''} onchange="toggleService('${nicheId}',${i},this.checked)">
+          <div class="chk-svc-info">
+            <div class="chk-svc-title">${svc.title}</div>
+            <div class="chk-svc-desc">${svc.desc}</div>
+          </div>
+          ${svc.price ? `<span class="chk-svc-price">${svc.price}</span>` : ''}
+        </label>`).join('')}
+    </div>`;
+}
+
+function toggleService(nicheId, index, isChecked) {
+  if (!checkedServices[nicheId]) checkedServices[nicheId] = new Set();
+  if (isChecked) checkedServices[nicheId].add(index);
+  else checkedServices[nicheId].delete(index);
+  const svcs = window.NICHE_SERVICES?.[nicheId] || [];
+  const el = document.getElementById('chkCount');
+  if (el) el.textContent = `${checkedServices[nicheId].size}/${svcs.length} selected`;
+  updatePreview();
+}
+
+function checkAllServices(nicheId) {
+  const svcs = window.NICHE_SERVICES?.[nicheId] || [];
+  checkedServices[nicheId] = new Set(svcs.map((_,i)=>i));
+  renderServiceChecklist(nicheId);
+  updatePreview();
+}
+
+function checkNoServices(nicheId) {
+  checkedServices[nicheId] = new Set();
+  renderServiceChecklist(nicheId);
+  updatePreview();
+}
+
+function getSelectedServices(nicheId) {
+  const svcs = window.NICHE_SERVICES?.[nicheId] || [];
+  const checked = checkedServices[nicheId] || new Set(svcs.map((_,i)=>i));
+  return svcs.filter((_,i) => checked.has(i));
+}
+
+// ── MAP PREVIEW ───────────────────────────────────────────────────────────────
+let mapPreviewTimer = null;
+function updateMapPreview() {
+  clearTimeout(mapPreviewTimer);
+  mapPreviewTimer = setTimeout(() => {
+    const val = document.getElementById('mapUrl').value.trim();
+    const panel = document.getElementById('mapPreview');
+    const iframe = document.getElementById('mapPreviewIframe');
+    if (!val) { panel.style.display = 'none'; return; }
+    const embed = mapsToEmbedClient(val);
+    if (embed) {
+      iframe.src = embed;
+      panel.style.display = 'block';
+    }
+    updatePreview();
+  }, 800);
+}
+
+function mapsToEmbedClient(input) {
+  if (!input) return null;
+  if (input.includes('output=embed')) return input;
+  if (input.includes('google.com/maps')) {
+    const place = input.match(/\/place\/([^/@?&#]+)/);
+    if (place) return `https://maps.google.com/maps?q=${encodeURIComponent(decodeURIComponent(place[1].replace(/\+/g,' ')))}&output=embed&z=15&iwloc=`;
+    const coord = input.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+    if (coord) return `https://maps.google.com/maps?q=${coord[1]},${coord[2]}&output=embed&z=16&iwloc=`;
+  }
+  return `https://maps.google.com/maps?q=${encodeURIComponent(input)}&output=embed&z=15&iwloc=`;
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+function init() {
+  // Niches
+  const grid = document.getElementById('nicheGrid');
+  NICHES.forEach(n => {
+    const c = document.createElement('div');
+    c.className = 'niche-card'; c.setAttribute('data-id', n.id); c.setAttribute('tabindex','0');
+    c.innerHTML = `<div class="niche-icon" style="background:${n.iconBg}">${n.icon}</div><div><div class="niche-name">${n.name}</div><div class="niche-pct">${n.pct} no website</div></div>`;
+    c.onclick = () => selectNiche(n.id);
+    c.onkeydown = e => { if(e.key==='Enter'||e.key===' ') selectNiche(n.id); };
+    grid.appendChild(c);
+  });
+
+  // Themes
+  const tr = document.getElementById('themeRow');
+  THEMES.forEach(t => {
+    const sw = document.createElement('div');
+    sw.className = 'theme-sw' + (t.id==='dark' ? ' active' : '');
+    sw.style.background = `linear-gradient(135deg,${t.bg[0]} 50%,${t.bg[1]} 50%)`;
+    sw.title = t.label;
+    sw.innerHTML = `<div class="theme-sw-label" style="color:${t.id==='light'?'#111':'#fff'}">${t.label}</div>`;
+    sw.onclick = () => {
+      state.theme = t.id;
+      document.querySelectorAll('.theme-sw').forEach(s => s.classList.remove('active'));
+      sw.classList.add('active');
+      updatePreview();
+    };
+    tr.appendChild(sw);
+  });
+
+  // Accent colors
+  const cr = document.getElementById('colorRow');
+  ACCENTS.forEach(c => {
+    const sw = document.createElement('div');
+    sw.className = 'color-sw' + (c.hex===state.accent ? ' active' : '');
+    sw.style.background = c.hex;
+    sw.setAttribute('tabindex','0');
+    sw.onclick = () => {
+      state.accent = c.hex;
+      document.querySelectorAll('.color-sw').forEach(s => s.classList.remove('active'));
+      sw.classList.add('active');
+      updatePreview();
+    };
+    cr.appendChild(sw);
+  });
+
+  // Restore API key
+  const saved = localStorage.getItem('shah_gapi');
+  if (saved) document.getElementById('apiKey').value = saved;
+}
+
+function selectNiche(id) {
+  state.niche = id; state.reviews = null;
+  document.querySelectorAll('.niche-card').forEach(c => c.classList.remove('active'));
+  document.querySelector(`[data-id="${id}"]`).classList.add('active');
+  loadPhotosForNiche(id);
+  renderBgSlot();
+  renderGalleryGrid();
+  renderServiceChecklist(id);
+  document.getElementById('reviewStatus').textContent = '';
+  const inp = document.getElementById('bizName');
+  if (!inp.value) { inp.classList.add('highlight'); setTimeout(() => inp.classList.remove('highlight'), 5000); inp.focus(); }
+  updatePreview();
+}
+
+function getData() {
+  const ph = state.niche ? loadPhotosForNiche(state.niche) : { bg: null, gallery: [] };
+  return {
+    name:     document.getElementById('bizName').value.trim() || 'Your Business',
+    tagline:  document.getElementById('tagline').value.trim(),
+    phone:    document.getElementById('phone').value.trim(),
+    address:  document.getElementById('address').value.trim(),
+    email:    document.getElementById('email').value.trim(),
+    hours:    document.getElementById('hours').value.trim(),
+    accent:   state.accent,
+    theme:    state.theme,
+    reviews:  state.reviews,
+    mapUrl:   document.getElementById('mapUrl').value.trim() || null,
+    services: state.niche ? getSelectedServices(state.niche) : [],
+    photos:   ph,
+  };
+}
+
+function updatePreview() {
+  if (!state.niche) return;
+  const data = getData();
+  const html = window.TEMPLATES[state.niche](data);
+  const wrap = document.getElementById('previewWrap');
+  const fr = document.createElement('iframe');
+  fr.id = 'previewIframe'; fr.className = state.device; fr.title = 'Preview';
+  wrap.innerHTML = ''; wrap.appendChild(fr);
+  fr.srcdoc = html;
+  const slug = data.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const niche = NICHES.find(n => n.id === state.niche);
+  document.getElementById('previewUrl').textContent = `${slug}.com  ·  ${niche.name}  ·  ${state.theme}`;
+  document.getElementById('exportBtn').disabled = false;
+}
+
+function setDevice(d) {
+  state.device = d;
+  document.getElementById('deskBtn').classList.toggle('active', d==='desktop');
+  document.getElementById('tabBtn').classList.toggle('active',  d==='tablet');
+  document.getElementById('mobBtn').classList.toggle('active',  d==='mobile');
+  document.getElementById('previewWrap').className = 'preview-bg' + (d==='mobile' ? ' mob' : '');
+  const fr = document.getElementById('previewIframe');
+  if (fr) fr.className = d;
+}
+
+// ── GOOGLE REVIEWS ────────────────────────────────────────────────────────────
+function saveApiKey() {
+  const k = document.getElementById('apiKey').value.trim();
+  if (k) localStorage.setItem('shah_gapi', k);
+}
+
+async function fetchReviews() {
+  const urlInput = document.getElementById('googleUrl').value.trim();
+  const apiKey   = document.getElementById('apiKey').value.trim();
+  const statusEl = document.getElementById('reviewStatus');
+  const btn      = document.getElementById('fetchBtn');
+  if (!urlInput) { statusEl.textContent='Enter a Google Maps URL or business name.'; statusEl.className='review-status err'; return; }
+  if (!apiKey)   { statusEl.textContent='API key required — get one free at console.cloud.google.com'; statusEl.className='review-status err'; return; }
+  btn.classList.add('loading'); btn.innerHTML = `<svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" fill="none" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg> Fetching...`;
+  statusEl.textContent = '';
+  try {
+    let placeId = extractPlaceId(urlInput);
+    if (!placeId) {
+      const query = urlInput.startsWith('http')
+        ? (document.getElementById('bizName').value.trim() + ' ' + document.getElementById('address').value.trim())
+        : urlInput;
+      placeId = await textSearchPlaceId(query, apiKey);
+    }
+    if (!placeId) throw new Error('Business not found on Google Maps.');
+    const details = await fetchPlaceDetails(placeId, apiKey);
+    if (!details.reviews?.length) throw new Error('No public reviews found.');
+    state.reviews = details.reviews.slice(0,3).map(r => ({
+      name:   r.authorAttribution?.displayName || r.authorName || 'Customer',
+      text:   r.text?.text || r.text || 'Great service!',
+      rating: r.rating || 5,
+      date:   fmtDate(r.publishTime),
+    }));
+    statusEl.textContent = `✓ ${state.reviews.length} reviews fetched (${details.rating}★ · ${details.userRatingCount} total)`;
+    statusEl.className = 'review-status ok';
+    updatePreview();
+    showToast(`${state.reviews.length} real Google reviews added!`);
+  } catch(e) {
+    statusEl.textContent = e.message; statusEl.className = 'review-status err';
+  } finally {
+    btn.classList.remove('loading');
+    btn.innerHTML = `<svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" fill="none" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg> Fetch Google Reviews`;
+  }
+}
+function extractPlaceId(url) {
+  const patterns = [/place_id=([A-Za-z0-9_-]+)/,/[!]1s(ChIJ[A-Za-z0-9_-]+)[!]/,/maps\/place\/[^/]+\/([A-Za-z0-9_-]{20,})/];
+  for (const p of patterns) { const m = url.match(p); if (m) return m[1]; }
+  return null;
+}
+async function textSearchPlaceId(query, apiKey) {
+  const r = await fetch('https://places.googleapis.com/v1/places:searchText',{method:'POST',headers:{'Content-Type':'application/json','X-Goog-Api-Key':apiKey,'X-Goog-FieldMask':'places.id,places.displayName'},body:JSON.stringify({textQuery:query})});
+  if (!r.ok) throw new Error(`Google API error ${r.status} — check your API key has Places API (New) enabled.`);
+  const d = await r.json();
+  if (!d.places?.length) throw new Error('Business not found. Try a more specific name or paste the Maps URL.');
+  return d.places[0].id;
+}
+async function fetchPlaceDetails(placeId, apiKey) {
+  const r = await fetch(`https://places.googleapis.com/v1/places/${placeId}`,{headers:{'X-Goog-Api-Key':apiKey,'X-Goog-FieldMask':'displayName,rating,userRatingCount,reviews'}});
+  if (!r.ok) throw new Error(`Failed to get place details: ${r.status}`);
+  return r.json();
+}
+function fmtDate(t) {
+  if (!t) return 'Recent';
+  try {
+    const d = Math.floor((Date.now()-new Date(t).getTime())/86400000);
+    if (d<1) return 'Today'; if (d<7) return `${d}d ago`;
+    if (d<30) return `${Math.floor(d/7)}w ago`; if (d<365) return `${Math.floor(d/30)}mo ago`;
+    return `${Math.floor(d/365)}yr ago`;
+  } catch { return 'Recent'; }
+}
+
+// ── EXPORT ────────────────────────────────────────────────────────────────────
+function exportSite() {
+  if (!state.niche) return;
+  const data = getData();
+  const html = window.TEMPLATES[state.niche](data);
+  const blob = new Blob([html], {type:'text/html'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (data.name.toLowerCase().replace(/[^a-z0-9]+/g,'-') || 'website') + '.html';
+  a.click();
+  showToast('Site exported — open the .html file in any browser');
+}
+
+function showToast(msg) {
+  document.getElementById('toastMsg').textContent = msg;
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+init();
+</script>
+</body>
+</html>
