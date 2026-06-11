@@ -261,9 +261,13 @@ function baseHTML(title, accent, theme, body) {
 body{font-family:'Plus Jakarta Sans',sans-serif;background:${t.bg};color:${t.text};overflow-x:hidden}
 a{text-decoration:none}img{max-width:100%;display:block}section{scroll-margin-top:60px}
 
-@keyframes heroIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes heroIn{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:none}}
-.reveal{opacity:0;transform:translateY(26px);transition:opacity .72s cubic-bezier(.22,1,.36,1),transform .72s cubic-bezier(.22,1,.36,1)}
+@keyframes orbFloat{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(calc(-50% + 28px),calc(-50% - 18px)) scale(1.12)}}
+@keyframes shimmer{0%{background-position:200% center}100%{background-position:-200% center}}
+@keyframes gradShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@media(prefers-reduced-motion:reduce){.hero-orb,.svc-card{animation:none!important;transition:none!important}}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .72s cubic-bezier(.22,1,.36,1),transform .72s cubic-bezier(.22,1,.36,1)}
 .reveal.in{opacity:1;transform:none}
 .reveal-s{opacity:0;transform:scale(.96);transition:opacity .6s ease,transform .6s ease}
 .reveal-s.in{opacity:1;transform:scale(1)}
@@ -290,13 +294,18 @@ a{text-decoration:none}img{max-width:100%;display:block}section{scroll-margin-to
 .contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
 
 /* Service card */
-.svc-card{background:${t.card};border:1px solid ${t.border};border-radius:16px;overflow:hidden;transition:all .25s;cursor:default}
-.svc-card:hover{border-color:${accent}88;transform:translateY(-5px);box-shadow:0 18px 50px ${accent}18}
+.svc-card{background:${t.card};border:1px solid ${t.border};border-radius:16px;overflow:hidden;
+  transition:border-color .28s,box-shadow .28s,transform .35s cubic-bezier(.34,1.56,.64,1);cursor:default;
+  transform-style:preserve-3d;will-change:transform}
+.svc-card:hover{border-color:${accent}88;box-shadow:0 22px 55px ${accent}1e,0 4px 16px rgba(0,0,0,.18)}
 .svc-photo{height:160px;overflow:hidden;background:${t.border};position:relative}
-.svc-photo img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
-.svc-card:hover .svc-photo img{transform:scale(1.07)}
+.svc-photo img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.22,1,.36,1)}
+.svc-card:hover .svc-photo img{transform:scale(1.08)}
 .svc-body{padding:20px}
-.svc-title{font-weight:700;font-size:.95rem;color:${t.text};margin-bottom:7px}
+.svc-title{font-weight:800;font-size:.95rem;margin-bottom:7px;
+  background:linear-gradient(135deg,${t.text},${t.text}99);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  display:inline-block;width:100%}
 .svc-desc{color:${t.textSub};font-size:.82rem;line-height:1.65}
 .svc-price{display:inline-block;background:${accent}1a;color:${accent};font-weight:700;font-size:.78rem;padding:4px 11px;border-radius:20px;margin-top:12px;border:1px solid ${accent}30}
 
@@ -338,6 +347,25 @@ ${body}
   document.querySelectorAll('.reveal,.reveal-s').forEach(function(el){ro.observe(el);});
   var co=new IntersectionObserver(function(e){if(!e[0].isIntersecting)return;co.disconnect();document.querySelectorAll('[data-count]').forEach(function(el){var end=parseFloat(el.dataset.count),suf=el.dataset.suffix||'',pre=el.dataset.prefix||'',dec=parseInt(el.dataset.decimals||0),t0=performance.now(),dur=2000;function step(now){var p=Math.min((now-t0)/dur,1),ease=1-Math.pow(1-p,3),v=end*ease;el.textContent=pre+(dec>0?v.toFixed(dec):Math.floor(v))+suf;if(p<1)requestAnimationFrame(step);else el.textContent=pre+(dec>0?end.toFixed(dec):end)+suf;}requestAnimationFrame(step);});},{threshold:0.3});
   var sEl=document.querySelector('.stats-section');if(sEl)co.observe(sEl);
+  // Tilt on service cards
+  var reduced=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(!reduced){
+    document.querySelectorAll('.svc-card').forEach(function(card){
+      card.addEventListener('mousemove',function(e){
+        var r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+        card.style.transform='perspective(900px) rotateX('+(-y*7)+'deg) rotateY('+(x*7)+'deg) translateY(-5px) scale(1.01)';
+      });
+      card.addEventListener('mouseleave',function(){card.style.transform='perspective(900px) rotateX(0) rotateY(0) translateY(0) scale(1)';});
+    });
+    // Parallax hero bg on scroll
+    var heroBg=document.getElementById('heroBg');
+    if(heroBg){
+      window.addEventListener('scroll',function(){
+        var s=window.scrollY;
+        heroBg.style.transform='translateY('+(s*.32)+'px) scale(1.05)';
+      },{passive:true});
+    }
+  }
 })();
 function toggleNav(){var m=document.getElementById('mobileMenu'),b=document.getElementById('hamBtn');if(m&&b){m.classList.toggle('open');b.classList.toggle('open');}}
 document.querySelectorAll('#mobileMenu a').forEach(function(a){a.addEventListener('click',function(){var m=document.getElementById('mobileMenu'),b=document.getElementById('hamBtn');if(m)m.classList.remove('open');if(b)b.classList.remove('open');});});
@@ -383,21 +411,51 @@ function heroSection(niche, name, tagline, phone, accent, t, badge, h1Extra, pho
     : `<img src="${bgUrl}" alt="${name}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" ${isCustom?'':` onerror="this.onerror=null;this.style.display='none'"`}>`;
 
   return `<section id="home" style="min-height:100vh;position:relative;display:flex;align-items:center;padding:100px 5% 80px;overflow:hidden">
-  <div style="position:absolute;inset:0;background:${p.fallback}">${mediaEl}</div>
-  <div style="position:absolute;inset:0;background:linear-gradient(115deg,rgba(0,0,0,.86) 40%,rgba(0,0,0,.5) 75%,rgba(0,0,0,.28) 100%)"></div>
-  <div style="position:absolute;bottom:0;left:0;right:0;height:160px;background:linear-gradient(to top,${t.bg},transparent)"></div>
-  <div style="position:relative;z-index:1;max-width:1100px;margin:0 auto;width:100%;animation:heroIn .9s ease both">
-    <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);padding:6px 16px;border-radius:30px;margin-bottom:26px">
-      <div style="width:7px;height:7px;border-radius:50%;background:${accent};box-shadow:0 0 10px ${accent}"></div>
-      <span style="font-size:.7rem;color:rgba(255,255,255,.8);letter-spacing:.1em;text-transform:uppercase;font-weight:700">${badge}</span>
+  <div id="heroBg" style="position:absolute;inset:0;background:${p.fallback};transform:scale(1.05)">
+    ${mediaEl}
+  </div>
+  <div style="position:absolute;inset:0;background:linear-gradient(115deg,rgba(0,0,0,.88) 38%,rgba(0,0,0,.52) 72%,rgba(0,0,0,.3) 100%)"></div>
+  <div style="position:absolute;bottom:0;left:0;right:0;height:200px;background:linear-gradient(to top,${t.bg},transparent)"></div>
+  <!-- floating orbs -->
+  <div class="hero-orb" style="position:absolute;width:480px;height:480px;border-radius:50%;
+    background:radial-gradient(circle,${accent}18,transparent 70%);
+    top:10%;right:-80px;pointer-events:none;filter:blur(60px);
+    animation:orbFloat 9s ease-in-out infinite"></div>
+  <div class="hero-orb" style="position:absolute;width:320px;height:320px;border-radius:50%;
+    background:radial-gradient(circle,${accent}0e,transparent 70%);
+    bottom:15%;left:-60px;pointer-events:none;filter:blur(50px);
+    animation:orbFloat 11s ease-in-out 2s infinite reverse"></div>
+  <div style="position:relative;z-index:1;max-width:1100px;margin:0 auto;width:100%;animation:heroIn .9s cubic-bezier(.22,1,.36,1) both">
+    <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.18);padding:6px 16px;border-radius:30px;margin-bottom:26px;
+      backdrop-filter:blur(8px)">
+      <div style="width:7px;height:7px;border-radius:50%;background:${accent};
+        box-shadow:0 0 10px ${accent},0 0 20px ${accent}66"></div>
+      <span style="font-size:.7rem;color:rgba(255,255,255,.85);letter-spacing:.1em;text-transform:uppercase;font-weight:700">${badge}</span>
     </div>
-    <h1 style="font-size:clamp(2.6rem,6vw,5.2rem);font-weight:800;line-height:1.06;letter-spacing:-.04em;margin-bottom:22px;color:#fff">${name}${h1Extra?`<br><span style="color:${accent}">${h1Extra}</span>`:''}</h1>
-    <p style="font-size:clamp(.95rem,1.8vw,1.12rem);color:rgba(255,255,255,.65);max-width:500px;line-height:1.75;margin-bottom:42px">${tagline}</p>
+    <h1 style="font-size:clamp(2.6rem,6vw,5.4rem);font-weight:800;line-height:1.04;
+      letter-spacing:-.04em;margin-bottom:22px;color:#fff">
+      ${name}${h1Extra?`<br><span style="background:linear-gradient(135deg,${accent},${accent}bb);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">${h1Extra}</span>`:''}
+    </h1>
+    <p style="font-size:clamp(.95rem,1.8vw,1.12rem);color:rgba(255,255,255,.62);max-width:520px;line-height:1.8;margin-bottom:44px">${tagline}</p>
     <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:44px">
-      ${phone ? `<a href="tel:${phone}" style="display:inline-flex;align-items:center;gap:9px;background:${accent};color:#000;padding:15px 34px;border-radius:10px;font-weight:800;font-size:.95rem;box-shadow:0 8px 28px ${accent}50;transition:all .2s" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 012 1.18 2 2 0 014 1h3a2 2 0 012 1.72 17.2 17.2 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 8.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.9.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>Call Us Now</a>` : ''}
-      <a href="#services" style="background:rgba(255,255,255,.09);color:#fff;padding:15px 32px;border-radius:10px;font-weight:600;font-size:.93rem;border:1px solid rgba(255,255,255,.2);transition:background .2s" onmouseover="this.style.background='rgba(255,255,255,.16)'" onmouseout="this.style.background='rgba(255,255,255,.09)'">See Our Services</a>
+      ${phone ? `<a href="tel:${phone}" class="mag-btn" style="display:inline-flex;align-items:center;gap:9px;background:${accent};color:#000;
+        padding:15px 34px;border-radius:11px;font-weight:800;font-size:.95rem;
+        box-shadow:0 8px 32px ${accent}55,0 2px 8px ${accent}33;transition:all .25s cubic-bezier(.34,1.56,.64,1);
+        position:relative;overflow:hidden"
+        onmouseover="this.style.transform='translateY(-3px) scale(1.03)';this.style.boxShadow='0 16px 40px ${accent}55'"
+        onmouseout="this.style.transform='none';this.style.boxShadow='0 8px 32px ${accent}55'">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 012 1.18 2 2 0 014 1h3a2 2 0 012 1.72 17.2 17.2 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 8.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.9.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>Call Us Now</a>` : ''}
+      <a href="#services" style="background:rgba(255,255,255,.08);color:#fff;padding:15px 32px;
+        border-radius:11px;font-weight:600;font-size:.93rem;
+        border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(8px);transition:all .22s"
+        onmouseover="this.style.background='rgba(255,255,255,.16)';this.style.borderColor='rgba(255,255,255,.4)'"
+        onmouseout="this.style.background='rgba(255,255,255,.08)';this.style.borderColor='rgba(255,255,255,.22)'">See Our Services</a>
     </div>
-    ${phone?`<div style="display:flex;align-items:center;gap:9px;color:rgba(255,255,255,.55);font-size:.82rem"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${accent}" stroke-width="2" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 012 1.18 2 2 0 014 1h3a2 2 0 012 1.72 17.2 17.2 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 8.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.9.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>Available 7 days a week · ${phone}</div>`:''}
+    ${phone?`<div style="display:flex;align-items:center;gap:9px;color:rgba(255,255,255,.5);font-size:.82rem">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${accent}" stroke-width="2" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 012 1.18 2 2 0 014 1h3a2 2 0 012 1.72 17.2 17.2 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 8.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.9.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+      Available 7 days a week · ${phone}</div>`:''}
   </div>
 </section>`;
 }
@@ -487,8 +545,36 @@ function statsSection(stats, accent, t) {
 function testimonialsSection(reviews, defaultReviews, accent, t) {
   const list = (reviews && reviews.length) ? reviews : defaultReviews;
   const isReal = !!(reviews && reviews.length);
-  const cards = list.map((r,i)=>`<div class="reveal d${i+1}" style="background:${t.card};border:1px solid ${t.border};border-radius:18px;padding:28px"><div style="margin-bottom:12px">${starsHtml(r.rating||5)}</div><p style="color:${t.textSub};font-size:.88rem;line-height:1.75;margin-bottom:22px;font-style:italic">"${r.text}"</p><div style="display:flex;align-items:center;gap:12px;padding-top:18px;border-top:1px solid ${t.border}"><div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,${accent},${accent}88);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.88rem;color:#000;flex-shrink:0">${r.name[0].toUpperCase()}</div><div><div style="font-weight:700;font-size:.85rem;color:${t.text}">${r.name}</div><div style="font-size:.72rem;color:${t.textMuted};opacity:1">${r.date||'Recent'}</div></div>${isReal?`<svg style="margin-left:auto;flex-shrink:0" width="18" height="18" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>`:''}</div></div>`).join('');
-  return `<section id="reviews" style="padding:96px 5%;background:${t.s2}"><div style="max-width:1100px;margin:0 auto"><div class="reveal" style="text-align:center;margin-bottom:56px"><div style="color:${accent};font-size:.71rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;margin-bottom:12px">${isReal?'Google Reviews':'Client Reviews'}</div><h2 style="font-size:clamp(2rem,4vw,2.8rem);font-weight:800;letter-spacing:-.035em;color:${t.text}">Real Reviews. Real Results.</h2></div><div class="reviews-grid">${cards}</div></div></section>`;
+  const isDark = (t.bg === '#080808' || t.bg === '#0f172a');
+  const cards = list.map((r,i)=>`<div class="reveal d${i+1}" style="
+    background:${isDark?'linear-gradient(135deg,rgba(255,255,255,.06) 0%,rgba(255,255,255,.02) 100%)':t.card};
+    border:1px solid ${isDark?'rgba(255,255,255,.1)':t.border};border-radius:20px;padding:28px;
+    ${isDark?`backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);`:''}
+    transition:border-color .25s,box-shadow .25s"
+    onmouseover="this.style.borderColor='${accent}55';this.style.boxShadow='0 12px 40px ${accent}12'"
+    onmouseout="this.style.borderColor='${isDark?'rgba(255,255,255,.1)':t.border}';this.style.boxShadow='none'">
+    <div style="margin-bottom:12px">${starsHtml(r.rating||5)}</div>
+    <p style="color:${t.textSub};font-size:.88rem;line-height:1.8;margin-bottom:22px">"${r.text}"</p>
+    <div style="display:flex;align-items:center;gap:12px;padding-top:18px;border-top:1px solid ${isDark?'rgba(255,255,255,.07)':t.border}">
+      <div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,${accent},${accent}88);
+        display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.88rem;color:#000;flex-shrink:0;
+        box-shadow:0 4px 12px ${accent}44">${r.name[0].toUpperCase()}</div>
+      <div>
+        <div style="font-weight:700;font-size:.85rem;color:${t.text}">${r.name}</div>
+        <div style="font-size:.72rem;color:${t.textMuted}">${r.date||'Recent'}</div>
+      </div>
+      ${isReal?`<svg style="margin-left:auto;flex-shrink:0" width="18" height="18" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>`:''}
+    </div>
+  </div>`).join('');
+  return `<section id="reviews" style="padding:96px 5%;background:${t.s2}">
+  <div style="max-width:1100px;margin:0 auto">
+    <div class="reveal" style="text-align:center;margin-bottom:56px">
+      <div style="color:${accent};font-size:.71rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;margin-bottom:12px">${isReal?'Google Reviews':'Client Reviews'}</div>
+      <h2 style="font-size:clamp(2rem,4vw,2.8rem);font-weight:800;letter-spacing:-.035em;color:${t.text}">Real Reviews. Real Results.</h2>
+    </div>
+    <div class="reviews-grid">${cards}</div>
+  </div>
+</section>`;
 }
 
 // ── MAP SECTION ───────────────────────────────────────────────────────────────
@@ -513,14 +599,31 @@ function mapSection(mapUrl, accent, t) {
 // ── CTA BANNER ────────────────────────────────────────────────────────────────
 function ctaBanner(name, phone, accent, t, bgPhoto) {
   const hasBg = bgPhoto;
-  return `<section style="padding:88px 5%;position:relative;overflow:hidden;${hasBg?`background-image:url(${bgPhoto});background-size:cover;background-position:center;`:''}">
-  ${hasBg?`<div style="position:absolute;inset:0;background:rgba(0,0,0,.72)"></div>`:`<div style="position:absolute;inset:0;background:linear-gradient(135deg,${accent}1a,${accent}08)"></div><div style="position:absolute;inset:0;border-top:1px solid ${accent}28;border-bottom:1px solid ${accent}28"></div>`}
+  return `<section style="padding:100px 5%;position:relative;overflow:hidden;${hasBg?`background-image:url(${bgPhoto});background-size:cover;background-position:center;`:''}">
+  ${hasBg
+    ?`<div style="position:absolute;inset:0;background:rgba(0,0,0,.74)"></div>`
+    :`<div style="position:absolute;inset:0;background:linear-gradient(135deg,${accent}22,${accent}06,${accent}18);background-size:400% 400%;animation:gradShift 8s ease infinite"></div>
+      <div style="position:absolute;inset:0;border-top:1px solid ${accent}35;border-bottom:1px solid ${accent}35"></div>
+      <div style="position:absolute;top:-120px;right:-80px;width:500px;height:500px;border-radius:50%;
+        background:radial-gradient(circle,${accent}18,transparent 65%);pointer-events:none;filter:blur(60px)"></div>`}
   <div style="position:relative;z-index:1;max-width:680px;margin:0 auto;text-align:center">
     <div class="reveal">
-      <div style="color:${accent};font-size:.71rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;margin-bottom:14px">Ready to Get Started?</div>
-      <h2 style="font-size:clamp(2rem,4.5vw,3rem);font-weight:800;letter-spacing:-.04em;color:${hasBg?'#fff':t.text};margin-bottom:14px">Let's Work Together</h2>
-      <p style="color:${hasBg?'rgba(255,255,255,.65)':t.textMuted};font-size:1rem;margin-bottom:38px;line-height:1.7">Contact <strong style="color:${hasBg?'#fff':t.text}">${name}</strong> today — fast, free quote guaranteed.</p>
-      ${phone?`<a href="tel:${phone}" style="display:inline-flex;align-items:center;gap:11px;background:${accent};color:#000;padding:17px 48px;border-radius:12px;font-weight:800;font-size:1.08rem;box-shadow:0 12px 40px ${accent}50;transition:all .25s" onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='0 18px 50px ${accent}60'" onmouseout="this.style.transform='none';this.style.boxShadow='0 12px 40px ${accent}50'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 012 1.18 2 2 0 014 1h3a2 2 0 012 1.72 17.2 17.2 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 8.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.9.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>Call Us — ${phone}</a>`:`<a href="#contact" style="display:inline-block;background:${accent};color:#000;padding:17px 48px;border-radius:12px;font-weight:800;font-size:1.05rem">Book a Free Consultation</a>`}
+      <div style="color:${hasBg?'rgba(255,255,255,.7)':accent};font-size:.71rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;margin-bottom:14px">Ready to Get Started?</div>
+      <h2 style="font-size:clamp(2rem,4.5vw,3.2rem);font-weight:800;letter-spacing:-.04em;color:${hasBg?'#fff':t.text};margin-bottom:14px">Let's Work Together</h2>
+      <p style="color:${hasBg?'rgba(255,255,255,.62)':t.textMuted};font-size:1rem;margin-bottom:40px;line-height:1.75">Contact <strong style="color:${hasBg?'#fff':t.text}">${name}</strong> today — fast, free quote guaranteed.</p>
+      ${phone?`<a href="tel:${phone}" style="display:inline-flex;align-items:center;gap:11px;background:${accent};color:#000;
+        padding:18px 52px;border-radius:13px;font-weight:800;font-size:1.08rem;
+        box-shadow:0 12px 40px ${accent}55,0 4px 12px ${accent}33;
+        transition:all .28s cubic-bezier(.34,1.56,.64,1)"
+        onmouseover="this.style.transform='translateY(-4px) scale(1.04)';this.style.boxShadow='0 20px 55px ${accent}60'"
+        onmouseout="this.style.transform='none';this.style.boxShadow='0 12px 40px ${accent}55'">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 012 1.18 2 2 0 014 1h3a2 2 0 012 1.72 17.2 17.2 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 8.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.9.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+        Call Us — ${phone}</a>`
+      :`<a href="#contact" style="display:inline-flex;align-items:center;gap:11px;background:${accent};color:#000;
+        padding:18px 52px;border-radius:13px;font-weight:800;font-size:1.05rem;
+        box-shadow:0 12px 40px ${accent}55;transition:all .28s cubic-bezier(.34,1.56,.64,1)"
+        onmouseover="this.style.transform='translateY(-4px)'"
+        onmouseout="this.style.transform='none'">Book a Free Consultation</a>`}
     </div>
   </div>
 </section>`;
